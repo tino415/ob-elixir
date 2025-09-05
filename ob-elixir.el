@@ -48,7 +48,7 @@
         (tmp (org-babel-temp-file "elixir-")))
     (ob-elixir-ensure-session session params)
     (with-temp-file tmp (insert body))
-    (ob-elixir-eval session (format "import_file(\"%s\")" tmp))))
+    (ob-elixir-eval session (format "import_file(\"%s\")" (file-local-name tmp)))))
 
 (defun ob-elixir-eval (session body)
   (let ((result (ob-elixir-eval-in-repl session body)))
@@ -71,7 +71,7 @@
       (with-current-buffer (get-buffer-create name)
         (make-local-variable 'process-environment)
         (setq process-environment (cons "TERM=vt100" process-environment))
-        (apply 'start-process name name "iex"
+        (apply 'start-file-process name name "iex"
                (append (when (assoc :sname params)
                          (list "--sname" (assoc-default :sname params)))
                        (when (assoc :name params)
